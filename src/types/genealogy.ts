@@ -338,7 +338,7 @@ export interface MemberConfirmation {
   created_at: string;
 }
 
-// ---- Sổ đóng góp + Vinh danh (migration 2026-12-18-dong-gop.sql) ----
+// ---- Sổ đóng góp + Vinh danh (migration 0004_dong_gop.sql) ----
 export type DongGopLoai = 'tien' | 'cong_suc' | 'hien_vat';
 export type DongGopTrangThai = 'dang_mo' | 'da_dong';
 

@@ -138,7 +138,7 @@ check('nhóm: cống hiến đứng trước học tập', groups[0].loai === 'c
 check('không tạo nhóm rỗng', groups.length === 2);
 
 console.log('SQL migration: RLS đúng mô hình (Thành viên chỉ đọc, Admin ghi)');
-const sql = fs.readFileSync(path.join(process.cwd(), 'supabase', '2026-12-18-dong-gop.sql'), 'utf8');
+const sql = fs.readFileSync(path.join(process.cwd(), 'supabase', 'migrations', '0004_dong_gop.sql'), 'utf8');
 for (const t of ['dong_gop_dot', 'dong_gop', 'vinh_danh']) {
   check(`bảng ${t} bật RLS`, sql.includes(`alter table public.${t} enable row level security`));
 }

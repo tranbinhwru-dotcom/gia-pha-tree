@@ -2468,7 +2468,7 @@ grant execute on function public.set_member_avatar(text,text,text) to authentica
 --  where proname in ('de_xuat_xoa_anh','thay_anh_mo','set_member_avatar');
 
 -- ============================================================
--- Sổ đóng góp + Vinh danh (gộp từ 2026-12-18-dong-gop.sql)
+-- Sổ đóng góp + Vinh danh (gộp từ migrations/0004_dong_gop.sql)
 -- ============================================================
 -- Sổ đóng góp (tiền, công sức, hiện vật) + Vinh danh thành tích (18/12/2026)
 -- Chạy được nhiều lần. Cài mới từ đầu thì đã gộp ở cuối schema.sql.
