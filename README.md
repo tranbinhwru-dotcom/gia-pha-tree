@@ -163,33 +163,19 @@ Admin thấy), bắt buộc xác nhận mật khẩu Admin hiện tại; mật k
 không được trùng mật khẩu Thành viên. Quên mật khẩu Admin thì đặt lại trong
 Supabase Dashboard (Authentication → Users).
 
-Đăng nhập báo sai mật khẩu dù đã tạo tài khoản: kiểm tra 4 điểm — (1) Vercel
-`VITE_ADMIN_EMAIL`/`VITE_MEMBER_EMAIL` phải khớp đúng từng ký tự email trong
-Supabase Authentication → Users của cùng project; (2) sửa env xong phải
-Redeploy trên Vercel mới có hiệu lực; (3) mật khẩu gõ phải đúng mật khẩu đã
-đặt khi tạo user, không phải mật khẩu Vercel/Supabase; (4) không nhầm project
-Supabase/Vercel. Giao diện Authentication → Users có thể khác ảnh hướng dẫn
-theo bản Supabase, chỉ cần thấy đủ 2 email và vai trò `admin`/`member`.
-
 ## Cập nhật từ bản cũ
 
 Đã cài bản trước thì không cần cài lại và không mất dữ liệu/xác nhận:
 1. Sao lưu dữ liệu hiện tại trước khi cập nhật.
 2. Lấy code mới (Fork tự cập nhật hoặc tải ZIP đè).
-3. Trong SQL Editor chạy các migration còn thiếu theo đúng thứ tự số:
-   `supabase/migrations/0001_nhap_lieu.sql` →
-   `supabase/migrations/0002_xoa_anh.sql` →
-   `supabase/migrations/0003_hien_thi_pha_do_file_in.sql`.
-   Cả ba file đều chạy lại nhiều lần không lỗi, không xóa dữ liệu; đã chạy
-   file nào rồi chạy lại vẫn an toàn. Không chắc mình đang ở bản nào thì cứ
-   chạy đủ cả ba theo thứ tự trên.
+3. Trong SQL Editor chạy lần lượt `supabase/013-nhap-lieu.sql`,
+   `supabase/031-xoa-anh.sql`, `supabase/2026-12-16-hien-thi-in.sql`, rồi
+   `supabase/2026-12-18-dong-gop.sql` (Sổ đóng góp + Vinh danh; chạy lại
+   nhiều lần không sao). File cuối thêm cột hiển thị phả đồ/file
+   in, mặc định mọi người đều hiển thị.
 4. Đặt thêm biến server ở bước 6 nếu chưa có, rồi deploy lại và kiểm tra
    số người, số đã xác nhận còn nguyên.
-
-**Cài mới từ đầu:** chỉ chạy `supabase/schema.sql` (đã gộp đủ 0001–0003),
-không chạy thêm migration. **Bản cũ nâng cấp:** không chạy lại `schema.sql`,
-chỉ chạy migration còn thiếu như bước 3. Từ nay migration mới đánh số liên
-tục `0004_...`, `0005_...` và ghi vào `CHANGELOG.md`.
+Cài mới từ đầu chỉ cần `supabase/schema.sql` (đã gộp đủ, gồm cột hiển thị).
 
 Bản mới bỏ nút Copy link chi trong bảng Tiến độ (nút copy link trong hồ sơ từng người vẫn còn). Trong Tiến độ xác nhận, chọn Tất cả/Đã/Chưa
 rồi bấm Hiển thị danh sách của từng chi; danh sách hiện họ tên, năm sinh,
@@ -214,6 +200,16 @@ Xuất ảnh in khổ 120×240 ra JPEG 9600×4800px chất lượng cao (khoản
 10MB), bấm tải ngay trên điện thoại được; máy yếu tự thử lại khổ nhỏ hơn
 để vẫn tải được.
 
+## Sổ đóng góp và Vinh danh
+
+Nút **Đóng góp** trên thanh trên (Thành viên và Admin đều thấy) mở khung có 3 tab:
+
+- **Đợt vận động**: tạo đợt (vd. tu sửa nhà thờ họ), đặt mục tiêu tiền và/hoặc ngày công, xem thanh tiến độ, đóng hoặc mở lại đợt.
+- **Sổ đóng góp**: ghi từng lượt đóng góp bằng **tiền**, **công sức** (ngày công) hoặc **hiện vật**, gắn với một người trong gia phả (hoặc gõ tên người chưa có trong phả) và một đợt. Có bảng ghi công theo từng người. Ô tiền nhận cách gõ như `500k`, `2tr`, `1,5tr`, `1.500.000`.
+- **Vinh danh**: thành tích học tập, sự nghiệp, cống hiến cho dòng họ. Admin có thể ẩn một mục với Thành viên.
+
+Phân quyền giống phần còn lại: Thành viên chỉ **xem**, chỉ Admin ghi (RLS chặn ở Supabase, không chỉ ẩn nút). App **chỉ ghi sổ, không nhận tiền hộ**: thủ quỹ chuyển khoản bên ngoài rồi nhập vào. Mọi Thành viên đều xem được số tiền từng người (minh bạch trong họ); nếu không muốn vậy thì không nhập tên kèm số tiền cho người đó.
+
 ## Vận hành và sao lưu
 
 - Keep-alive của Vercel tự chạy hằng ngày để giữ project Supabase hoạt
@@ -228,8 +224,7 @@ Xuất ảnh in khổ 120×240 ra JPEG 9600×4800px chất lượng cao (khoản
 
 PolyForm Noncommercial License 1.0.0 — xem file `LICENSE`. Miễn phí cho
 mục đích phi thương mại (dòng họ, gia đình, cộng đồng); không dùng để
-kinh doanh, bán lại hay thu phí dịch vụ trên bản này. Đây là bản chia sẻ
-miễn phí, không phải giấy phép nguồn mở chuẩn OSI.
+kinh doanh, bán lại hay thu phí dịch vụ trên bản này.
 
 Bản quyền © 2026 NGUYỄN VĂN HÁN - GIA TỘC HỌ NGUYỄN - Ô CÁCH
 
@@ -254,8 +249,3 @@ trưởng họ sử dụng? Gói hướng dẫn cài đặt giúp: 699.000đ (ch
 nhập liệu phả giấy tính riêng theo số người). Đăng ký tại form [Đăng ký cài đặt Gia phả dòng họ](https://forms.gle/jDpmctYAKMNSrrJ28).
 
 Nếu thấy hữu ích, hãy bấm Star cho repo.
-
-
-## Đánh đổi mật khẩu chung
-
-App dùng 1 mật khẩu Admin và 1 mật khẩu Thành viên cho cả họ để người lớn tuổi dễ dùng. Đổi lại, không phân biệt được từng người đăng nhập; chỉ phát mật khẩu Thành viên trong họ, đổi mật khẩu khi lộ, và Admin chỉ giao cho người phụ trách gia phả.

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
+  HandCoins,
   Bell,
   Calendar,
   ChevronDown,
@@ -23,37 +24,37 @@ import {
   HelpCircle,
   UserPlus,
 } from 'lucide-react';
-import { AdminBranchEditorTab } from './components/admin/AdminBranchEditorTab';
-import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { AdminDirectEditModal } from './components/admin/AdminDirectEditModal';
+import { AdminBranchEditorTab } from './components/AdminBranchEditorTab';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { AdminDirectEditModal } from './components/AdminDirectEditModal';
 import { anhChoXoa } from './utils/moPhan';
-import { ApprovalQueueModal } from './components/admin/ApprovalQueueModal';
+import { ApprovalQueueModal } from './components/ApprovalQueueModal';
 import {
   AdminBackupModal,
   LoginModal,
   PwaInstallModal,
-} from './components/modals/AuthAndBackupModal';
-import { KinshipModal } from './components/modals/KinshipModal';
-import { LunarCalendarModal } from './components/modals/LunarCalendarModal';
-import { MemberDetailDrawer } from './components/common/MemberDetailDrawer';
-import { ChangeHistoryModal, formatChangeTime } from './components/admin/ChangeHistory';
+} from './components/AuthAndBackupModal';
+import { KinshipModal } from './components/KinshipModal';
+import { LunarCalendarModal } from './components/LunarCalendarModal';
+import { MemberDetailDrawer } from './components/MemberDetailDrawer';
+import { ChangeHistoryModal, formatChangeTime } from './components/ChangeHistory';
 // Lệnh 032: giữ bảng "Tiến độ xác nhận" của bản họ Nguyễn Ô Cách (anh Hán chọn giữ).
-import { ConfirmationProgressModal } from './components/modals/ConfirmationProgressModal';
-import { OrgChartCanvas } from './components/tree/OrgChartCanvas';
-import { PrintModal } from './components/print/PrintModal';
-import { ProposalModal } from './components/modals/ProposalModal';
-import { GuideModal, guideSeen, markGuideSeen } from './components/modals/Guide';
-import { StatisticsModal } from './components/modals/StatisticsModal';
-import { ConfirmationPage } from './components/common/ConfirmationPage';
-import { ConfirmationListModal } from './components/modals/ConfirmationListModal';
-import type { FinalExportReason } from './components/print/FinalExportSection';
-import { SymbolLegend } from './components/tree/SymbolBadges';
-import { TreeControlActions, TreeDisplayControls } from './components/tree/TreeDisplayControls';
+import { ConfirmationProgressModal } from './components/ConfirmationProgressModal';
+import { OrgChartCanvas } from './components/OrgChartCanvas';
+import { PrintModal } from './components/PrintModal';
+import { ProposalModal } from './components/ProposalModal';
+import { GuideModal, guideSeen, markGuideSeen } from './components/HuongDan';
+import { StatisticsModal } from './components/StatisticsModal';
+import { DongGopModal } from './components/DongGopModal';
+import { ConfirmationPage } from './components/ConfirmationPage';
+import { ConfirmationListModal } from './components/ConfirmationListModal';
+import type { FinalExportReason } from './components/FinalExportSection';
+import { SymbolLegend } from './components/SymbolBadges';
+import { TreeControlActions, TreeDisplayControls } from './components/TreeDisplayControls';
 import { useGenealogyStore } from './hooks/useGenealogyStore';
-import { useAppModals } from './hooks/useAppModals';
 import { CsvColumnKey, Member, MemberChange } from './types/genealogy';
 import { detectDataWarnings, hasOcrWarningText, rankMemberSearch } from './utils/genealogyRules';
-import { UpdateGuide } from './components/modals/UpdateGuide';
+import { UpdateGuide } from './components/UpdateGuide';
 import { motherConfirmNote } from './utils/motherProposal';
 import { encodeWifeOrder, WIFE_ORDER_CHANGE_FIELD, WIFE_ORDER_REQUEST_TYPE, wivesOfHusband } from './utils/wifeOrder';
 import { daysLeftLabel, upcomingAnniversaries } from './utils/lunar';
@@ -123,17 +124,58 @@ export function App() {
     null
   );
 
-  const {
-    loginModalOpen, setLoginModalOpen, backupModalOpen, setBackupModalOpen,
-    confirmationProgressOpen, setConfirmationProgressOpen, lunarModalOpen, setLunarModalOpen,
-    statsModalOpen, setStatsModalOpen, printModalOpen, setPrintModalOpen,
-    kinshipModalOpen, setKinshipModalOpen, kinshipInitialMember, setKinshipInitialMember,
-    approvalModalOpen, setApprovalModalOpen, approvalInitialTab, setApprovalInitialTab,
-    confirmationListOpen, setConfirmationListOpen, confirmationRootId,
-    changeHistoryModalOpen, setChangeHistoryModalOpen, proposalState, setProposalState,
-    directEditState, setDirectEditState, deferredInstallPrompt, setDeferredInstallPrompt,
-    pwaModalOpen, setPwaModalOpen, guideOpen, setGuideOpen,
-  } = useAppModals();
+  // Modals state
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [confirmationProgressOpen, setConfirmationProgressOpen] = useState(false);
+  const [lunarModalOpen, setLunarModalOpen] = useState(false);
+  const [dongGopOpen, setDongGopOpen] = useState(false);
+  const [statsModalOpen, setStatsModalOpen] = useState(false);
+  const [printModalOpen, setPrintModalOpen] = useState(false);
+  const [kinshipModalOpen, setKinshipModalOpen] = useState(false);
+  const [kinshipInitialMember, setKinshipInitialMember] = useState<Member | null>(null);
+  const [approvalModalOpen, setApprovalModalOpen] = useState(false);
+  const [approvalInitialTab, setApprovalInitialTab] = useState<'PENDING' | 'PASSWORDS'>('PENDING');
+  // Lệnh 016: danh sách "Xác nhận: X / tổng" cho mọi người đã đăng nhập.
+  const [confirmationListOpen, setConfirmationListOpen] = useState(false);
+  // Mục 4: link theo chi /xac-nhan/<id> (SPA, cấu hình triển khai đã rewrite mọi
+  // đường dẫn về index.html) — vẫn qua cổng mật khẩu Thành viên ở dưới.
+  const confirmationRootId = useMemo(() => {
+    const match = window.location.pathname.match(/^\/xac-nhan\/([^/]+)\/?$/);
+    return match ? decodeURIComponent(match[1]) : null;
+  }, []);
+  const [changeHistoryModalOpen, setChangeHistoryModalOpen] = useState(false);
+  const [proposalState, setProposalState] = useState<{
+    open: boolean;
+    member: Member | null;
+    mode: 'edit' | 'add_child' | 'add_spouse';
+    /** Gửi từ trang xác nhận theo chi: type='xac_nhan', ẩn SĐT/địa chỉ. */
+    fromConfirmation?: boolean;
+    senderName?: string;
+    senderRelation?: string;
+    /** Nút "Thêm người" trên màn chính: mở thẳng bước chọn cách thêm. */
+    startWithAdd?: boolean;
+  }>({
+    open: false,
+    member: null,
+    mode: 'edit',
+  });
+  const [directEditState, setDirectEditState] = useState<{
+    open: boolean;
+    member: Member | null;
+    isNew: boolean;
+  }>({
+    open: false,
+    member: null,
+    isNew: false,
+  });
+
+  // PWA beforeinstallprompt capture
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<any>(null);
+  const [pwaModalOpen, setPwaModalOpen] = useState(false);
+  // Lệnh 013 (5.8): hướng dẫn 4 bước, tự hiện lần đầu Thành viên vào app trên máy này.
+  const [guideOpen, setGuideOpen] = useState(false);
+
   useEffect(() => {
     const handler = (e: Event) => {
       e.preventDefault();
@@ -735,6 +777,19 @@ export function App() {
               <BarChart3 className="w-3.5 h-3.5 text-amber-300" />
               <span className="hidden sm:inline">Thống kê</span>
             </button>
+
+            {/* Sổ đóng góp + Vinh danh (Thành viên xem, Admin ghi sổ) */}
+            {(store.role === 'admin' || store.role === 'member') && (
+              <button
+                type="button"
+                onClick={() => setDongGopOpen(true)}
+                className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-50 border border-white/15 text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                title="Sổ đóng góp và vinh danh"
+              >
+                <HandCoins className="w-3.5 h-3.5 text-amber-300" />
+                <span className="hidden sm:inline">Đóng góp</span>
+              </button>
+            )}
 
             {/* Print family tree as image (nhóm B) */}
             <button
@@ -1370,6 +1425,14 @@ export function App() {
         open={statsModalOpen}
         members={store.members}
         onClose={() => setStatsModalOpen(false)}
+      />
+
+      <DongGopModal
+        open={dongGopOpen}
+        onClose={() => setDongGopOpen(false)}
+        role={store.role}
+        members={store.members}
+        showToast={store.showToast}
       />
 
       <PrintModal

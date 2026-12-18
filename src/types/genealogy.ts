@@ -337,3 +337,53 @@ export interface MemberConfirmation {
   note: string;
   created_at: string;
 }
+
+// ---- Sổ đóng góp + Vinh danh (migration 2026-12-18-dong-gop.sql) ----
+export type DongGopLoai = 'tien' | 'cong_suc' | 'hien_vat';
+export type DongGopTrangThai = 'dang_mo' | 'da_dong';
+
+/** Một đợt vận động (tu sửa nhà thờ, quỹ khuyến học, giỗ tổ...). */
+export interface DongGopDot {
+  id: string;
+  ten: string;
+  mo_ta: string;
+  /** 0 = không đặt mục tiêu. */
+  muc_tieu_tien: number;
+  muc_tieu_ngay_cong: number;
+  bat_dau: string | null;
+  ket_thuc: string | null;
+  trang_thai: DongGopTrangThai;
+  created_at?: string;
+}
+
+/** Một lượt đóng góp. App chỉ ghi sổ, không nhận tiền hộ. */
+export interface DongGop {
+  id: string;
+  dot_id: string | null;
+  /** Rỗng nếu người đóng góp không có trong gia phả. */
+  member_id: string;
+  ten_nguoi: string;
+  loai: DongGopLoai;
+  so_tien: number;
+  so_ngay_cong: number;
+  mo_ta: string;
+  /** YYYY-MM-DD */
+  ngay: string;
+  ghi_chu: string;
+  created_at?: string;
+}
+
+export type VinhDanhLoai = 'hoc_tap' | 'su_nghiep' | 'cong_hien' | 'khac';
+
+export interface VinhDanh {
+  id: string;
+  member_id: string;
+  ten_nguoi: string;
+  tieu_de: string;
+  loai: VinhDanhLoai;
+  nam: number | null;
+  mo_ta: string;
+  /** Bỏ tích = ẩn khỏi danh sách của Thành viên (Admin vẫn thấy). */
+  hien_thi: boolean;
+  created_at?: string;
+}
